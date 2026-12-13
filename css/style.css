@@ -1,0 +1,460 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    background: radial-gradient(ellipse at 50% 15%, #1f2338 0%, #0d0f18 65%, #07080d 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+#bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.top-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ff5e62, #ff9966, #f9d423, #4facfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 12px rgba(79, 172, 254, 0.3));
+}
+
+.badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(79, 172, 254, 0.15);
+    border: 1px solid rgba(79, 172, 254, 0.35);
+    color: #7cc4ff;
+}
+
+.arena {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+}
+
+.side-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 215px;
+    gap: 10px;
+}
+
+.board-wrap {
+    padding: 4px;
+    border-radius: 12px;
+    background: linear-gradient(160deg, rgba(79, 172, 254, 0.35), rgba(255, 94, 98, 0.25));
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(79, 172, 254, 0.12);
+}
+
+canvas#game {
+    display: block;
+    background-color: #141620;
+    border-radius: 9px;
+}
+
+canvas#game.sandbox-cursor {
+    cursor: crosshair;
+}
+
+canvas#next-piece {
+    background-color: rgba(12, 13, 20, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    margin-top: 6px;
+}
+
+.panel {
+    background: rgba(24, 26, 38, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.next-panel, .stats-panel {
+    text-align: center;
+}
+
+.stats-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.panel-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: #888da6;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    margin-bottom: 6px;
+}
+
+.score-val {
+    font-size: 32px;
+    font-weight: 800;
+    color: #f9d423;
+    text-shadow: 0 0 15px rgba(249, 212, 35, 0.35);
+    line-height: 1.1;
+}
+
+.level-progress-wrap {
+    margin-top: 8px;
+}
+
+.level-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #a6acc4;
+    margin-bottom: 4px;
+}
+
+.level-labels b {
+    color: #4facfe;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(12, 13, 20, 0.8);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    transition: width 0.25s ease;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.best-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: #43e97b;
+}
+
+.combo-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ff9966;
+}
+
+.timer-banner {
+    padding: 6px;
+    border-radius: 6px;
+    background: rgba(255, 94, 98, 0.15);
+    border: 1px solid rgba(255, 94, 98, 0.35);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.timer-banner .panel-title {
+    margin: 0;
+    color: #ff8e91;
+}
+
+.timer-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ff5e62;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Левая панель: Палитра и инструменты Песочницы */
+.sandbox-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.swatch {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 7px;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+}
+
+.swatch:hover {
+    transform: scale(1.08);
+}
+
+.swatch.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+    transform: scale(1.08);
+}
+
+.brush-sizes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.brush-btn {
+    padding: 6px 2px;
+    font-size: 11px;
+    background: #1a1c29;
+    color: #b8bdd4;
+    border: 1px solid #35384f;
+}
+
+.brush-btn.active {
+    background: #4facfe;
+    color: #0d0f18;
+    border-color: #4facfe;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.tool-btn {
+    padding: 8px 4px;
+    font-size: 11px;
+    background: #1a1c29;
+    color: #d0d4e6;
+    border: 1px solid #35384f;
+    text-align: center;
+}
+
+.tool-btn.active {
+    background: linear-gradient(135deg, #ff9966, #ff5e62);
+    color: #ffffff;
+    border-color: #ff9966;
+}
+
+/* Правая панель Песочницы */
+.sandbox-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.presets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.preset-btn {
+    text-align: left;
+    padding: 8px 10px;
+}
+
+.sand-counter-box {
+    background: rgba(12, 13, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+}
+
+.sand-count-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #4facfe;
+    margin: 2px 0 6px;
+}
+
+.hint-small {
+    font-size: 11px;
+    color: #888da6;
+    line-height: 1.35;
+}
+
+/* Список клавиш и правила в режиме игры */
+.key-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.key-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #b8bdd4;
+}
+
+kbd {
+    background: #1a1c29;
+    border: 1px solid #383c54;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.rules-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #a6acc4;
+}
+
+.rules-panel p {
+    margin-bottom: 8px;
+}
+
+.rules-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.rules-panel b {
+    color: #ffffff;
+}
+
+.controls-box {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+button {
+    border: none;
+    border-radius: 7px;
+    padding: 9px 8px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.15s;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: #0d0f18;
+    font-size: 12px;
+    box-shadow: 0 4px 15px rgba(79, 172, 254, 0.25);
+}
+
+.btn-mode {
+    background: linear-gradient(135deg, #f9d423 0%, #ff9966 100%);
+    color: #0d0f18;
+    font-size: 12px;
+}
+
+.btn-secondary {
+    background: rgba(34, 37, 54, 0.9);
+    color: #e2e4f0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-controls {
+    position: relative;
+    z-index: 1;
+    display: none;
+    margin-top: 12px;
+    gap: 8px;
+}
+
+.mobile-controls button {
+    width: 52px;
+    height: 44px;
+    font-size: 18px;
+    background: #232638;
+    color: #fff;
+    border: 1px solid #3c405c;
+}
+
+@media (max-width: 840px) {
+    .arena {
+        flex-direction: column;
+        align-items: center;
+    }
+    .side-col {
+        width: 384px;
+    }
+    .mobile-controls {
+        display: flex;
+    }
+}

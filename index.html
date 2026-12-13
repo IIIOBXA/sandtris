@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sandtris — Песочный Тетрис и Sand Art Студия</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="top-bar">
+        <h1>Sandtris</h1>
+        <span class="badge">Physics Arcade &amp; Sand Art</span>
+    </header>
+
+    <main class="arena">
+        <!-- Левая колонка -->
+        <aside class="side-col left-col">
+            <!-- Режим игры: Управление -->
+            <div id="arcade-left" class="panel">
+                <div class="panel-title">Управление</div>
+                <ul class="key-list">
+                    <li><kbd>←</kbd> <kbd>→</kbd> <span>Двигать</span></li>
+                    <li><kbd>↑</kbd> <span>Повернуть</span></li>
+                    <li><kbd>↓</kbd> <span>Ускорить</span></li>
+                    <li><kbd>Space</kbd> <span>Сбросить</span></li>
+                    <li><kbd>P</kbd> <span>Пауза</span></li>
+                </ul>
+            </div>
+
+            <!-- Режим игры: Правила -->
+            <div id="arcade-rules" class="panel rules-panel">
+                <div class="panel-title">Правила и механики</div>
+                <p>Соедините песок <b>одного цвета</b> от левой стенки до правой, чтобы сжечь слой.</p>
+                <p>💣 <b>Бомба</b> — взрывает завалы в радиусе.</p>
+                <p>🔥 <b>Комбо</b> — цепные обвалы умножают очки.</p>
+                <p>✨ <b>Подсветка</b> — жила прошла больше половины поля.</p>
+            </div>
+
+            <!-- Режим Песочницы: Палитра и Кисти -->
+            <div id="sandbox-left" class="panel sandbox-panel hidden">
+                <div>
+                    <div class="panel-title">Палитра (16 оттенков)</div>
+                    <div id="color-palette" class="color-palette"></div>
+                </div>
+
+                <div>
+                    <div class="panel-title">Размер кисти</div>
+                    <div class="brush-sizes">
+                        <button class="brush-btn" data-size="1">1px</button>
+                        <button class="brush-btn active" data-size="2">3px</button>
+                        <button class="brush-btn" data-size="4">6px</button>
+                        <button class="brush-btn" data-size="6">10px</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="panel-title">Инструменты</div>
+                    <div class="tools-grid">
+                        <button class="tool-btn active" data-tool="sand">⏳ Песок</button>
+                        <button class="tool-btn" data-tool="stone">🪨 Камень</button>
+                        <button class="tool-btn" data-tool="rainbow">🌈 Радуга</button>
+                        <button class="tool-btn" data-tool="picker">💉 Пипетка</button>
+                        <button class="tool-btn" data-tool="eraser">🧽 Ластик</button>
+                        <button class="tool-btn" data-tool="bomb">💣 Бомба</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Центр: Игровой стакан -->
+        <section class="board-wrap">
+            <canvas id="game" width="384" height="600"></canvas>
+        </section>
+
+        <!-- Правая колонка -->
+        <aside class="side-col right-col">
+            <!-- Режим игры: Следующая фигура -->
+            <div id="next-panel" class="panel next-panel">
+                <div class="panel-title">Следующая фигура</div>
+                <canvas id="next-piece" width="120" height="72"></canvas>
+            </div>
+
+            <!-- Режим игры: Статистика -->
+            <div id="stats-panel" class="panel stats-panel">
+                <div class="stat-main">
+                    <div class="panel-title">Текущий счёт</div>
+                    <div class="score-val" id="score">0</div>
+                </div>
+
+                <div class="level-progress-wrap">
+                    <div class="level-labels">
+                        <span>Уровень <b id="level">1</b></span>
+                        <span id="lines-count">Линий: 0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="level-bar" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="panel-title">Рекорд</div>
+                        <div class="best-val" id="best-score">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="panel-title">Макс. комбо</div>
+                        <div class="combo-val" id="max-combo">x1</div>
+                    </div>
+                </div>
+
+                <div id="timer-box" class="timer-banner hidden">
+                    <span class="panel-title">Осталось:</span>
+                    <span class="timer-val" id="timer">02:00</span>
+                </div>
+            </div>
+
+            <!-- Режим Песочницы: Шаблоны, статистика и экспорт -->
+            <div id="sandbox-right" class="panel sandbox-right hidden">
+                <div>
+                    <div class="panel-title">Готовые шаблоны</div>
+                    <div class="presets-list">
+                        <button class="btn-secondary preset-btn" data-preset="dunes">🏜️ Закат в пустыне</button>
+                        <button class="btn-secondary preset-btn" data-preset="mountains">🏔️ Горное озеро</button>
+                        <button class="btn-secondary preset-btn" data-preset="waves">🌊 Радужные волны</button>
+                    </div>
+                </div>
+
+                <div class="sand-counter-box">
+                    <div class="panel-title">Частиц в стакане</div>
+                    <div class="sand-count-val" id="sand-count">0</div>
+                    <div class="hint-small">🪨 Камень не осыпается — рисуйте им чаши и узоры</div>
+                </div>
+
+                <button id="save-art-btn" class="btn-primary">📸 Сохранить арт (PNG)</button>
+            </div>
+
+            <!-- Общие кнопки управления режимами -->
+            <div class="panel controls-box">
+                <button id="mode-btn" class="btn-mode">Режим: Классика</button>
+                <button id="restart-btn" class="btn-primary">Очистить / Заново</button>
+                <div class="btn-row">
+                    <button id="pause-btn" class="btn-secondary">Пауза</button>
+                    <button id="sound-btn" class="btn-secondary">Звук: ВКЛ</button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div id="mobile-controls" class="mobile-controls">
+        <button id="btn-left">◀</button>
+        <button id="btn-rotate">↻</button>
+        <button id="btn-down">▼</button>
+        <button id="btn-drop">⤓</button>
+        <button id="btn-right">▶</button>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
